@@ -1,0 +1,31 @@
+name: Build Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ruby/setup-ruby@v1.328.0
+        with:
+          ruby-version: '3.1'
+          bundler-cache: true
+      - name: Jekyll build
+        run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
+      - name: Content assertions
+        run: |
+          set -e
+          test -f _site/index.html
+          test -f _site/publications/index.html
+          for t in "SynLogic" "Perception Bottleneck of VLMs for Chart Understanding" "Universal Truthfulness Hyperplane Inside LLMs" "In-Context Sharpness as Alerts" "C-Eval: A Multi-Level Multi-Discipline Chinese Evaluation Suite" "Composing Parameter-Efficient Modules with Arithmetic Operations"; do
+            grep -q "$t" _site/publications/index.html
+            grep -q "$t" _site/index.html
+          done
+          grep -q "jliugi@connect.ust.hk" _site/index.html
+          grep -q "Vicent0205" _site/index.html
+          grep -q "junteng88716710" _site/index.html
+          echo "FINAL BUILD CHECK PASSED"
